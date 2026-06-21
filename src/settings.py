@@ -23,7 +23,13 @@ def load_settings(env_file: str | None = ".env") -> Settings:
     try:
         return Settings(_env_file=env_file)
     except ValidationError as exc:
-        raise MissingApiKeyError(
-            "Open Exchange Rates API key not found. Set OXR_APP_ID in your environment "
-            "or in a .env file (see .env.example)."
-        ) from exc
+        app_id_missing = any(
+            error["type"] == "missing" and error["loc"] == ("app_id",)
+            for error in exc.errors()
+        )
+        if app_id_missing:
+            raise MissingApiKeyError(
+                "Open Exchange Rates API key not found. Set OXR_APP_ID in your "
+                "environment or in a .env file (see .env.example)."
+            ) from exc
+        raise
