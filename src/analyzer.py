@@ -3,7 +3,7 @@ from datetime import date
 import anomalies
 from engine import RulesEngine
 from loader import LoadResult
-from models import Alert, Result, Status
+from models import Alert, Result, Status, most_severe
 from report import Report
 
 
@@ -11,7 +11,7 @@ def _merge(result: Result, anomaly_alerts: list[Alert]) -> Result:
     """Fold anomaly alerts into a result: anomalies raise it to at least PENDIENTE."""
     if not anomaly_alerts:
         return result
-    status = result.status if result.status is Status.RECHAZADO else Status.PENDIENTE
+    status = most_severe([result.status, Status.PENDIENTE])
     return Result(
         expense_id=result.expense_id,
         status=status,
