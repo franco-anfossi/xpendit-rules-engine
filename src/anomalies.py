@@ -1,11 +1,16 @@
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
 
 from models import Alert, AlertCode, Employee, Expense
 
 
 @dataclass(frozen=True)
 class DuplicateGroup:
+    amount: Decimal
+    currency: str
+    date: date
     expense_ids: list[str]
     same_employee: bool
 
@@ -26,13 +31,19 @@ def detect(rows: list[tuple[Expense, Employee]]) -> AnomalyReport:
             (expense, employee)
         )
 
-    for members in by_key.values():
+    for (amount, currency, on), members in by_key.items():
         if len(members) < 2:
             continue
         ids = [expense.id for expense, _ in members]
         same_employee = len({employee.id for _, employee in members}) == 1
         report.duplicate_groups.append(
-            DuplicateGroup(expense_ids=ids, same_employee=same_employee)
+            DuplicateGroup(
+                amount=amount,
+                currency=currency,
+                date=on,
+                expense_ids=ids,
+                same_employee=same_employee,
+            )
         )
         other = ", ".join(ids)
         for expense_id in ids:

@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 from anomalies import detect
 from models import AlertCode
@@ -41,6 +42,19 @@ def test_same_employee_is_high_confidence(make_expense, make_employee):
     ]
 
     assert detect(rows).duplicate_groups[0].same_employee is True
+
+
+def test_duplicate_group_exposes_its_key(make_expense, make_employee):
+    rows = [
+        (make_expense(id="g_001", amount="120", currency="USD", expense_date=date(2026, 5, 27)), make_employee(id="e1")),
+        (make_expense(id="g_002", amount="120", currency="USD", expense_date=date(2026, 5, 27)), make_employee(id="e1")),
+    ]
+
+    group = detect(rows).duplicate_groups[0]
+
+    assert group.amount == Decimal("120")
+    assert group.currency == "USD"
+    assert group.date == date(2026, 5, 27)
 
 
 def test_negative_amounts_are_detected(make_expense, make_employee):
