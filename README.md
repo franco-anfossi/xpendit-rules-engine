@@ -12,7 +12,7 @@ The project is built in three parts:
 3. **Part 3 — Batch analyzer.** Processes a historical CSV, detects anomalies, and
    produces `ANALISIS.md`.
 
-> Status: Part 1 in progress.
+> Status: Part 1 complete (pure rules engine + unit tests). Parts 2 and 3 pending.
 
 ## Requirements
 
