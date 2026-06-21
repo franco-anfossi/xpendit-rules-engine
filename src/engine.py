@@ -1,12 +1,19 @@
 from collections.abc import Sequence
 from datetime import date
 
-from models import Alert, AlertCode, Employee, Expense, Policy, Result, Status
+from models import (
+    Alert,
+    AlertCode,
+    Employee,
+    Expense,
+    Policy,
+    Result,
+    Status,
+    most_severe,
+)
 from rates import RateProvider, UnknownCurrencyError, convert
 from rules import default_rules
 from rules.base import EvalContext, Outcome, Rule
-
-_SEVERITY = {Status.APROBADO: 0, Status.PENDIENTE: 1, Status.RECHAZADO: 2}
 
 
 class RulesEngine:
@@ -63,7 +70,7 @@ class RulesEngine:
         if not outcomes:
             return Result(expense_id=expense_id, status=Status.PENDIENTE, alerts=[])
 
-        final = max((o.status for o in outcomes), key=_SEVERITY.__getitem__)
+        final = most_severe(o.status for o in outcomes)
         # Aggregate alerts from every non-approved rule, not only the winning status:
         # a rejected expense that is also too old shows both problems, giving the human
         # reviewer the full picture. Deliberate — the output contract allows many alerts.

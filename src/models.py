@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
 from enum import Enum
@@ -11,6 +12,14 @@ class Status(str, Enum):
     APROBADO = "APROBADO"
     PENDIENTE = "PENDIENTE"
     RECHAZADO = "RECHAZADO"
+
+
+_SEVERITY = {Status.APROBADO: 0, Status.PENDIENTE: 1, Status.RECHAZADO: 2}
+
+
+def most_severe(statuses: Iterable[Status]) -> Status:
+    """Return the most severe status (RECHAZADO > PENDIENTE > APROBADO)."""
+    return max(statuses, key=_SEVERITY.__getitem__)
 
 
 class AlertCode(str, Enum):
