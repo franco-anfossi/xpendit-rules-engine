@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from loader import load
+from batch.loader import load
 
 REAL_CSV = Path(__file__).parents[1] / "docs" / "gastos_historicos.csv"
 

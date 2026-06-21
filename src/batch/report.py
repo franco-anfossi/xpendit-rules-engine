@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from datetime import date
 
-from anomalies import DuplicateGroup
-from loader import InvalidRow
+from batch.anomalies import DuplicateGroup
+from batch.loader import InvalidRow
 from models import Status
 
 

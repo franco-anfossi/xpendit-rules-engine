@@ -5,10 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from analyzer import analyze  # noqa: E402
-from caching import CachingRateProvider  # noqa: E402
+from batch.analyzer import analyze  # noqa: E402
+from batch.caching import CachingRateProvider  # noqa: E402
 from engine import RulesEngine  # noqa: E402
-from loader import load  # noqa: E402
+from batch.loader import load  # noqa: E402
 from models import (  # noqa: E402
     AgingLimits,
     CategoryLimit,
@@ -16,7 +16,7 @@ from models import (  # noqa: E402
     Policy,
 )
 from openexchange import OpenExchangeRatesClient  # noqa: E402
-from report import to_markdown  # noqa: E402
+from batch.report import to_markdown  # noqa: E402
 from settings import load_settings  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
