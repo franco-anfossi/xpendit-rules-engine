@@ -1,4 +1,7 @@
+from datetime import date
+
 import anomalies
+from engine import RulesEngine
 from loader import LoadResult
 from models import Alert, Result, Status
 from report import Report
@@ -16,7 +19,9 @@ def _merge(result: Result, anomaly_alerts: list[Alert]) -> Result:
     )
 
 
-def analyze(load_result: LoadResult, engine, reference_date) -> Report:
+def analyze(
+    load_result: LoadResult, engine: RulesEngine, reference_date: date
+) -> Report:
     anomaly = anomalies.detect(load_result.valid)
     counts = {Status.APROBADO: 0, Status.PENDIENTE: 0, Status.RECHAZADO: 0}
     anomaly_driven_pending = 0
