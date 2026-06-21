@@ -23,41 +23,37 @@ class AnomalyReport:
 
 
 def detect(rows: list[tuple[Expense, Employee]]) -> AnomalyReport:
-    report = AnomalyReport()
-
     by_key: dict[tuple, list[tuple[Expense, Employee]]] = defaultdict(list)
     for expense, employee in rows:
         by_key[(expense.amount, expense.currency, expense.date)].append(
             (expense, employee)
         )
 
+    duplicate_groups: list[DuplicateGroup] = []
+    alerts: dict[str, list[Alert]] = defaultdict(list)
+
     for (amount, currency, on), members in by_key.items():
         if len(members) < 2:
             continue
         ids = [expense.id for expense, _ in members]
         same_employee = len({employee.id for _, employee in members}) == 1
-        report.duplicate_groups.append(
-            DuplicateGroup(
-                amount=amount,
-                currency=currency,
-                date=on,
-                expense_ids=ids,
-                same_employee=same_employee,
-            )
+        duplicate_groups.append(
+            DuplicateGroup(amount, currency, on, ids, same_employee)
         )
         for expense_id in ids:
             others = ", ".join(other for other in ids if other != expense_id)
-            report.alerts_by_expense.setdefault(expense_id, []).append(
+            alerts[expense_id].append(
                 Alert(
                     code=AlertCode.GASTO_DUPLICADO,
                     message=f"Gasto duplicado: mismo monto, moneda y fecha que {others}.",
                 )
             )
 
+    negative_ids: list[str] = []
     for expense, _ in rows:
         if expense.amount < 0:
-            report.negative_ids.append(expense.id)
-            report.alerts_by_expense.setdefault(expense.id, []).append(
+            negative_ids.append(expense.id)
+            alerts[expense.id].append(
                 Alert(
                     code=AlertCode.MONTO_NEGATIVO,
                     message=(
@@ -67,4 +63,8 @@ def detect(rows: list[tuple[Expense, Employee]]) -> AnomalyReport:
                 )
             )
 
-    return report
+    return AnomalyReport(
+        duplicate_groups=duplicate_groups,
+        negative_ids=negative_ids,
+        alerts_by_expense=dict(alerts),
+    )
