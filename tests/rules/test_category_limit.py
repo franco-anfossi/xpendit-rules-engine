@@ -31,3 +31,14 @@ def test_amount_above_pending_limit_is_rejected_with_alert(make_context, amount)
     outcome = CategoryLimitRule().evaluate(ctx)
     assert outcome.status is Status.RECHAZADO
     assert outcome.alert.code is AlertCode.LIMITE_CATEGORIA
+
+
+def test_transport_has_a_zero_width_pending_band(make_context):
+    # transport has approved_up_to == pending_up_to == 200, so there is no PENDIENTE
+    # band: 200 approves, 201 rejects (guards the 200/201 off-by-one).
+    assert CategoryLimitRule().evaluate(
+        make_context(category="transport", amount_base="200")
+    ).status is Status.APROBADO
+    assert CategoryLimitRule().evaluate(
+        make_context(category="transport", amount_base="201")
+    ).status is Status.RECHAZADO
