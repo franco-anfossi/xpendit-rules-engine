@@ -1,5 +1,5 @@
-from models import Alert, AlertCode, Status
-from rules.base import EvalContext, Outcome
+from models import AlertCode
+from rules.base import EvalContext, Outcome, classify_band
 
 
 class AgingRule:
@@ -8,26 +8,13 @@ class AgingRule:
     def evaluate(self, ctx: EvalContext) -> Outcome | None:
         days = (ctx.reference_date - ctx.expense.date).days
         aging = ctx.policy.aging
-
-        if days <= aging.pending_days:
-            return Outcome(Status.APROBADO)
-
-        if days <= aging.rejected_days:
-            return Outcome(
-                Status.PENDIENTE,
-                Alert(
-                    code=AlertCode.LIMITE_ANTIGUEDAD,
-                    message=(
-                        f"Gasto excede los {aging.pending_days} días. "
-                        "Requiere revisión."
-                    ),
-                ),
-            )
-
-        return Outcome(
-            Status.RECHAZADO,
-            Alert(
-                code=AlertCode.LIMITE_ANTIGUEDAD,
-                message=f"Gasto excede los {aging.rejected_days} días.",
+        return classify_band(
+            days,
+            aging.pending_days,
+            aging.rejected_days,
+            code=AlertCode.LIMITE_ANTIGUEDAD,
+            pending_message=(
+                f"Gasto excede los {aging.pending_days} días. Requiere revisión."
             ),
+            rejected_message=f"Gasto excede los {aging.rejected_days} días.",
         )

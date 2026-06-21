@@ -1,5 +1,5 @@
-from models import Alert, AlertCode, Status
-from rules.base import EvalContext, Outcome
+from models import AlertCode
+from rules.base import EvalContext, Outcome, classify_band
 
 
 class CategoryLimitRule:
@@ -10,28 +10,14 @@ class CategoryLimitRule:
         if limit is None:
             return None
 
-        amount = ctx.amount_base
         category = ctx.expense.category
-
-        if amount <= limit.approved_up_to:
-            return Outcome(Status.APROBADO)
-
-        if amount <= limit.pending_up_to:
-            return Outcome(
-                Status.PENDIENTE,
-                Alert(
-                    code=AlertCode.LIMITE_CATEGORIA,
-                    message=(
-                        f"Gasto de '{category}' excede el límite aprobado. "
-                        "Requiere revisión."
-                    ),
-                ),
-            )
-
-        return Outcome(
-            Status.RECHAZADO,
-            Alert(
-                code=AlertCode.LIMITE_CATEGORIA,
-                message=f"Gasto de '{category}' excede el límite permitido.",
+        return classify_band(
+            ctx.amount_base,
+            limit.approved_up_to,
+            limit.pending_up_to,
+            code=AlertCode.LIMITE_CATEGORIA,
+            pending_message=(
+                f"Gasto de '{category}' excede el límite aprobado. Requiere revisión."
             ),
+            rejected_message=f"Gasto de '{category}' excede el límite permitido.",
         )
