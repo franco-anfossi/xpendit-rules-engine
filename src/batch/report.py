@@ -50,9 +50,10 @@ def to_markdown(report: Report) -> str:
     lines += [
         "",
         "## Optimización N+1",
-        "Las tasas solo dependen de la fecha, así que el cliente real se envuelve en un "
-        "`CachingRateProvider` (decorador sobre `RateProvider`) que cachea por fecha: "
-        "una sola llamada real por fecha única, en lugar de una por gasto.",
+        "Las tasas solo dependen de la fecha, así que el cliente real se "
+        "envuelve en un `CachingRateProvider` (decorador sobre `RateProvider`) "
+        "que cachea por fecha: una sola llamada real por fecha única, en lugar "
+        "de una por gasto.",
         "",
         f"- Naive: {report.naive_calls} llamadas (una por gasto).",
         f"- Optimizado: {report.optimized_calls} llamadas (una por fecha única).",

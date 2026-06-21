@@ -33,7 +33,9 @@ def context_for_age(days: int) -> EvalContext:
         date=REFERENCE - timedelta(days=days),
         category="food",
     )
-    employee = Employee(id="e_1", first_name="A", last_name="B", cost_center="sales_team")
+    employee = Employee(
+        id="e_1", first_name="A", last_name="B", cost_center="sales_team"
+    )
     return EvalContext(
         expense=expense,
         employee=employee,

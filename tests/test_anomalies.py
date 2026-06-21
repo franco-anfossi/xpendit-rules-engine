@@ -11,9 +11,18 @@ def codes_for(result, expense_id):
 
 def test_exact_duplicates_are_detected(make_expense, make_employee):
     rows = [
-        (make_expense(id="g_001", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
-        (make_expense(id="g_011", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e2")),
-        (make_expense(id="g_002", amount="99", expense_date=date(2026, 6, 2)), make_employee(id="e1")),
+        (
+            make_expense(id="g_001", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e1"),
+        ),
+        (
+            make_expense(id="g_011", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e2"),
+        ),
+        (
+            make_expense(id="g_002", amount="99", expense_date=date(2026, 6, 2)),
+            make_employee(id="e1"),
+        ),
     ]
 
     result = detect(rows)
@@ -28,8 +37,14 @@ def test_exact_duplicates_are_detected(make_expense, make_employee):
 
 def test_different_employees_is_low_confidence(make_expense, make_employee):
     rows = [
-        (make_expense(id="g_001", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
-        (make_expense(id="g_011", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e2")),
+        (
+            make_expense(id="g_001", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e1"),
+        ),
+        (
+            make_expense(id="g_011", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e2"),
+        ),
     ]
 
     assert detect(rows).duplicate_groups[0].same_employee is False
@@ -37,8 +52,14 @@ def test_different_employees_is_low_confidence(make_expense, make_employee):
 
 def test_same_employee_is_high_confidence(make_expense, make_employee):
     rows = [
-        (make_expense(id="g_a", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
-        (make_expense(id="g_b", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
+        (
+            make_expense(id="g_a", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e1"),
+        ),
+        (
+            make_expense(id="g_b", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e1"),
+        ),
     ]
 
     assert detect(rows).duplicate_groups[0].same_employee is True
@@ -46,8 +67,14 @@ def test_same_employee_is_high_confidence(make_expense, make_employee):
 
 def test_duplicate_message_excludes_the_expenses_own_id(make_expense, make_employee):
     rows = [
-        (make_expense(id="g_001", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
-        (make_expense(id="g_011", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e2")),
+        (
+            make_expense(id="g_001", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e1"),
+        ),
+        (
+            make_expense(id="g_011", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e2"),
+        ),
     ]
 
     message = detect(rows).alerts_by_expense["g_001"][0].message
@@ -58,8 +85,18 @@ def test_duplicate_message_excludes_the_expenses_own_id(make_expense, make_emplo
 
 def test_duplicate_group_exposes_its_key(make_expense, make_employee):
     rows = [
-        (make_expense(id="g_001", amount="120", currency="USD", expense_date=date(2026, 5, 27)), make_employee(id="e1")),
-        (make_expense(id="g_002", amount="120", currency="USD", expense_date=date(2026, 5, 27)), make_employee(id="e1")),
+        (
+            make_expense(
+                id="g_001", amount="120", currency="USD", expense_date=date(2026, 5, 27)
+            ),
+            make_employee(id="e1"),
+        ),
+        (
+            make_expense(
+                id="g_002", amount="120", currency="USD", expense_date=date(2026, 5, 27)
+            ),
+            make_employee(id="e1"),
+        ),
     ]
 
     group = detect(rows).duplicate_groups[0]
@@ -71,7 +108,10 @@ def test_duplicate_group_exposes_its_key(make_expense, make_employee):
 
 def test_negative_amounts_are_detected(make_expense, make_employee):
     rows = [
-        (make_expense(id="g_neg", amount="-10", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
+        (
+            make_expense(id="g_neg", amount="-10", expense_date=date(2026, 6, 1)),
+            make_employee(id="e1"),
+        ),
     ]
 
     result = detect(rows)
@@ -82,8 +122,14 @@ def test_negative_amounts_are_detected(make_expense, make_employee):
 
 def test_clean_data_has_no_anomalies(make_expense, make_employee):
     rows = [
-        (make_expense(id="g_1", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
-        (make_expense(id="g_2", amount="60", expense_date=date(2026, 6, 2)), make_employee(id="e2")),
+        (
+            make_expense(id="g_1", amount="50", expense_date=date(2026, 6, 1)),
+            make_employee(id="e1"),
+        ),
+        (
+            make_expense(id="g_2", amount="60", expense_date=date(2026, 6, 2)),
+            make_employee(id="e2"),
+        ),
     ]
 
     result = detect(rows)

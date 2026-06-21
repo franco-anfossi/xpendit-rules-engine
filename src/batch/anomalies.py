@@ -23,7 +23,9 @@ class AnomalyReport:
 
 
 def detect(rows: list[tuple[Expense, Employee]]) -> AnomalyReport:
-    by_key: dict[tuple, list[tuple[Expense, Employee]]] = defaultdict(list)
+    by_key: dict[tuple[Decimal, str, date], list[tuple[Expense, Employee]]] = (
+        defaultdict(list)
+    )
     for expense, employee in rows:
         by_key[(expense.amount, expense.currency, expense.date)].append(
             (expense, employee)
@@ -45,7 +47,9 @@ def detect(rows: list[tuple[Expense, Employee]]) -> AnomalyReport:
             alerts[expense_id].append(
                 Alert(
                     code=AlertCode.GASTO_DUPLICADO,
-                    message=f"Gasto duplicado: mismo monto, moneda y fecha que {others}.",
+                    message=(
+                        f"Gasto duplicado: mismo monto, moneda y fecha que {others}."
+                    ),
                 )
             )
 

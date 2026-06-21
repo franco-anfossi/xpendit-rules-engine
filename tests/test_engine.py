@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 
-from models import AlertCode, Status
 from engine import RulesEngine
+from models import AlertCode, Status
 
 REFERENCE = date(2026, 6, 1)
 
@@ -10,7 +10,9 @@ def codes(result):
     return {alert.code for alert in result.alerts}
 
 
-def test_recent_small_in_policy_expense_is_approved(policy, rates, make_expense, make_employee):
+def test_recent_small_in_policy_expense_is_approved(
+    policy, rates, make_expense, make_employee
+):
     engine = RulesEngine(policy, rates)
     result = engine.evaluate(
         make_expense(amount="50", category="food", expense_date=REFERENCE),
@@ -21,7 +23,9 @@ def test_recent_small_in_policy_expense_is_approved(policy, rates, make_expense,
     assert result.alerts == []
 
 
-def test_rejected_takes_priority_over_pending(policy, rates, make_expense, make_employee):
+def test_rejected_takes_priority_over_pending(
+    policy, rates, make_expense, make_employee
+):
     # Old (45 days -> PENDIENTE) AND food over hard limit (-> RECHAZADO).
     result = RulesEngine(policy, rates).evaluate(
         make_expense(
@@ -33,7 +37,9 @@ def test_rejected_takes_priority_over_pending(policy, rates, make_expense, make_
     assert result.status is Status.RECHAZADO
 
 
-def test_pending_takes_priority_over_approved(policy, rates, make_expense, make_employee):
+def test_pending_takes_priority_over_approved(
+    policy, rates, make_expense, make_employee
+):
     result = RulesEngine(policy, rates).evaluate(
         make_expense(amount="120", category="food", expense_date=REFERENCE),
         make_employee(cost_center="sales_team"),
@@ -56,7 +62,9 @@ def test_alerts_are_aggregated_from_all_non_approved_rules(
     assert codes(result) == {AlertCode.LIMITE_ANTIGUEDAD, AlertCode.LIMITE_CATEGORIA}
 
 
-def test_cost_center_prohibition_is_rejected(policy, rates, make_expense, make_employee):
+def test_cost_center_prohibition_is_rejected(
+    policy, rates, make_expense, make_employee
+):
     result = RulesEngine(policy, rates).evaluate(
         make_expense(amount="10", category="food", expense_date=REFERENCE),
         make_employee(cost_center="core_engineering"),

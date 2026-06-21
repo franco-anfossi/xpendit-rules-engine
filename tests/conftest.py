@@ -84,7 +84,7 @@ def make_context(policy, make_expense, make_employee):
         expense_date=date(2026, 6, 1),
         reference_date=date(2026, 6, 1),
     ) -> EvalContext:
-        # Expense.amount is irrelevant here; rules read amount_base, set explicitly below.
+        # Expense.amount is irrelevant here; rules read amount_base, set below.
         return EvalContext(
             expense=make_expense(
                 currency=currency, expense_date=expense_date, category=category
