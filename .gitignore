@@ -8,6 +8,12 @@ __pycache__/
 build/
 dist/
 
+# Coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
 # Virtual environments
 .venv/
 venv/
