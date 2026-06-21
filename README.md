@@ -12,7 +12,7 @@ The project is built in three parts:
 3. **Part 3 — Batch analyzer.** Processes a historical CSV, detects anomalies, and
    produces `ANALISIS.md`.
 
-> Status: Part 1 complete (pure rules engine + unit tests). Parts 2 and 3 pending.
+> Status: Parts 1 and 2 complete (rules engine + Open Exchange Rates client). Part 3 pending.
 
 ## Requirements
 
@@ -33,5 +33,17 @@ uv run pytest
 
 ## Configuration
 
-Part 2 will require an Open Exchange Rates API key, provided via a `.env` file
-(see `.env.example`). Not needed yet.
+The exchange-rate client (Part 2) needs an Open Exchange Rates API key:
+
+1. Create a free account and get your `app_id` at
+   <https://openexchangerates.org/account/app-ids>.
+2. Copy `.env.example` to `.env` and set your key:
+
+   ```bash
+   cp .env.example .env
+   # then edit .env:
+   # OXR_APP_ID=your_app_id_here
+   ```
+
+`.env` is git-ignored and never committed. The key is sent to the API in an
+`Authorization` header (never in the URL), so it does not leak into logs.
