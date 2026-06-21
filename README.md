@@ -78,9 +78,13 @@ writes `ANALISIS.md` (also printed to stdout). Requires the API key (above).
 uv run python scripts/analizar.py
 ```
 
+The policy is read from `policy.json` (the format shown in the brief), so it can be edited
+without touching code.
+
 Options:
 
 - `--as-of YYYY-MM-DD` — reference date for the age rule (default: today). The generated
   report records it, so the run is reproducible.
 - `--csv <path>` — input file (default: the bundled historical CSV).
+- `--policy <path>` — policy file (default: the bundled `policy.json`).
 - `--output <path>` — where to write the report (default: `ANALISIS.md`).
