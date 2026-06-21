@@ -12,7 +12,7 @@ The project is built in three parts:
 3. **Part 3 — Batch analyzer.** Processes a historical CSV, detects anomalies, and
    produces `ANALISIS.md`.
 
-> Status: Parts 1 and 2 complete (rules engine + Open Exchange Rates client). Part 3 pending.
+> Status: complete (rules engine + Open Exchange Rates client + batch analyzer).
 
 ## Requirements
 
@@ -47,3 +47,19 @@ The exchange-rate client (Part 2) needs an Open Exchange Rates API key:
 
 `.env` is git-ignored and never committed. The key is sent to the API in an
 `Authorization` header (never in the URL), so it does not leak into logs.
+
+## Running the batch analyzer
+
+Processes `docs/gastos_historicos.csv`, applies the policy rules, detects anomalies, and
+writes `ANALISIS.md` (also printed to stdout). Requires the API key (above).
+
+```bash
+uv run python scripts/analizar.py
+```
+
+Options:
+
+- `--as-of YYYY-MM-DD` — reference date for the age rule (default: today). The generated
+  report records it, so the run is reproducible.
+- `--csv <path>` — input file (default: the bundled historical CSV).
+- `--output <path>` — where to write the report (default: `ANALISIS.md`).
