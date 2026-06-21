@@ -92,6 +92,26 @@ def test_unknown_currency_is_pending_with_alert(
     assert codes(result) == {AlertCode.TASA_NO_DISPONIBLE}
 
 
+def test_output_contract_from_a_real_evaluation(
+    policy, rates, make_expense, make_employee
+):
+    result = RulesEngine(policy, rates).evaluate(
+        make_expense(id="g_124", amount="50", category="food", expense_date=REFERENCE),
+        make_employee(cost_center="core_engineering"),
+        reference_date=REFERENCE,
+    )
+    assert result.to_output() == {
+        "gasto_id": "g_124",
+        "status": "RECHAZADO",
+        "alertas": [
+            {
+                "codigo": "POLITICA_CENTRO_COSTO",
+                "mensaje": "El C.C. 'core_engineering' no puede reportar 'food'.",
+            }
+        ],
+    }
+
+
 def test_default_to_pending_when_no_rule_applies(
     policy, rates, make_expense, make_employee
 ):
