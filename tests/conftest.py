@@ -6,7 +6,7 @@ import pytest
 from models import (
     AgingLimits,
     CategoryLimit,
-    CostCenterRule,
+    CostCenterRestriction,
     Employee,
     Expense,
     Policy,
@@ -24,8 +24,10 @@ def policy() -> Policy:
             "food": CategoryLimit(approved_up_to="100", pending_up_to="150"),
             "transport": CategoryLimit(approved_up_to="200", pending_up_to="200"),
         },
-        cost_center_rules=[
-            CostCenterRule(cost_center="core_engineering", forbidden_category="food"),
+        cost_center_restrictions=[
+            CostCenterRestriction(
+                cost_center="core_engineering", forbidden_category="food"
+            ),
         ],
     )
 
@@ -41,6 +43,8 @@ def make_context(policy):
         expense_date=date(2026, 6, 1),
         reference_date=date(2026, 6, 1),
     ) -> EvalContext:
+        # Expense.amount is irrelevant here: rules read the already-converted
+        # `amount_base`, which is set explicitly below.
         expense = Expense(
             id="g_1",
             amount="0",

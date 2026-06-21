@@ -55,7 +55,7 @@ class CategoryLimit(BaseModel):
     pending_up_to: Decimal
 
 
-class CostCenterRule(BaseModel):
+class CostCenterRestriction(BaseModel):
     """A category forbidden for a given cost center."""
 
     cost_center: str
@@ -68,7 +68,7 @@ class Policy(BaseModel):
     base_currency: str
     aging: AgingLimits
     category_limits: dict[str, CategoryLimit]
-    cost_center_rules: list[CostCenterRule]
+    cost_center_restrictions: list[CostCenterRestriction]
 
 
 class Alert(BaseModel):
