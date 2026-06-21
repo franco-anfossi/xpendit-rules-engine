@@ -11,6 +11,7 @@ from models import (
     Expense,
     Policy,
 )
+from rates import MockRateProvider
 from rules.base import EvalContext
 
 
@@ -57,5 +58,46 @@ def make_context(policy):
             reference_date=reference_date,
             amount_base=Decimal(str(amount_base)),
         )
+
+    return _make
+
+
+@pytest.fixture
+def rates() -> MockRateProvider:
+    return MockRateProvider(
+        {
+            "USD": Decimal("1"),
+            "CLP": Decimal("900"),
+            "EUR": Decimal("0.5"),
+            "MXN": Decimal("20"),
+        }
+    )
+
+
+@pytest.fixture
+def make_expense():
+    def _make(
+        *,
+        id="g_1",
+        amount="10",
+        currency="USD",
+        expense_date=date(2026, 6, 1),
+        category="food",
+    ) -> Expense:
+        return Expense(
+            id=id,
+            amount=str(amount),
+            currency=currency,
+            date=expense_date,
+            category=category,
+        )
+
+    return _make
+
+
+@pytest.fixture
+def make_employee():
+    def _make(*, id="e_1", cost_center="sales_team") -> Employee:
+        return Employee(id=id, first_name="A", last_name="B", cost_center=cost_center)
 
     return _make
