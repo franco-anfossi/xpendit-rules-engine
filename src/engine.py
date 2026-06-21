@@ -64,6 +64,9 @@ class RulesEngine:
             return Result(expense_id=expense_id, status=Status.PENDIENTE, alerts=[])
 
         final = max((o.status for o in outcomes), key=_SEVERITY.__getitem__)
+        # Aggregate alerts from every non-approved rule, not only the winning status:
+        # a rejected expense that is also too old shows both problems, giving the human
+        # reviewer the full picture. Deliberate — the output contract allows many alerts.
         alerts = [
             o.alert
             for o in outcomes
