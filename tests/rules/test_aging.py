@@ -21,7 +21,7 @@ POLICY = Policy(
     base_currency="USD",
     aging=AgingLimits(pending_days=30, rejected_days=60),
     category_limits={"food": CategoryLimit(approved_up_to="100", pending_up_to="150")},
-    cost_center_rules=[],
+    cost_center_restrictions=[],
 )
 
 

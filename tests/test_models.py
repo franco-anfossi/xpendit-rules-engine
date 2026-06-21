@@ -6,7 +6,7 @@ from models import (
     Alert,
     AlertCode,
     CategoryLimit,
-    CostCenterRule,
+    CostCenterRestriction,
     Employee,
     Expense,
     Policy,
@@ -66,14 +66,16 @@ def test_policy_parses_nested_structure():
             "food": CategoryLimit(approved_up_to="100", pending_up_to="150"),
             "transport": CategoryLimit(approved_up_to="200", pending_up_to="200"),
         },
-        cost_center_rules=[
-            CostCenterRule(cost_center="core_engineering", forbidden_category="food"),
+        cost_center_restrictions=[
+            CostCenterRestriction(
+                cost_center="core_engineering", forbidden_category="food"
+            ),
         ],
     )
     assert policy.base_currency == "USD"
     assert policy.aging.rejected_days == 60
     assert policy.category_limits["food"].approved_up_to == Decimal("100")
-    assert policy.cost_center_rules[0].forbidden_category == "food"
+    assert policy.cost_center_restrictions[0].forbidden_category == "food"
 
 
 def test_result_to_output_matches_the_challenge_contract():

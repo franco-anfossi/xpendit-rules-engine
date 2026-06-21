@@ -6,18 +6,18 @@ class CostCenterRule:
     """Reject expenses whose cost-center / category pair is forbidden by policy."""
 
     def evaluate(self, ctx: EvalContext) -> Outcome | None:
-        for rule in ctx.policy.cost_center_rules:
+        for restriction in ctx.policy.cost_center_restrictions:
             if (
-                rule.cost_center == ctx.employee.cost_center
-                and rule.forbidden_category == ctx.expense.category
+                restriction.cost_center == ctx.employee.cost_center
+                and restriction.forbidden_category == ctx.expense.category
             ):
                 return Outcome(
                     Status.RECHAZADO,
                     Alert(
                         code=AlertCode.POLITICA_CENTRO_COSTO,
                         message=(
-                            f"El C.C. '{rule.cost_center}' no puede reportar "
-                            f"'{rule.forbidden_category}'."
+                            f"El C.C. '{restriction.cost_center}' no puede reportar "
+                            f"'{restriction.forbidden_category}'."
                         ),
                     ),
                 )
