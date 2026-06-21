@@ -1,13 +1,3 @@
-"""Domain models: Expense, Employee, Policy, and the validation Result.
-
-Pydantic v2 models in English. The Spanish data contract (CSV columns, policy JSON keys,
-required output shape) is handled at the boundaries, not here:
-- input parsing lives in the loaders,
-- the required output shape is produced by ``Result.to_output()``.
-
-Money is represented with ``Decimal``.
-"""
-
 from datetime import date
 from decimal import Decimal
 from enum import Enum
