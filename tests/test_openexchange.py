@@ -90,22 +90,15 @@ def test_invalid_json_body_raises_rate_fetch_error():
 
 
 def test_from_settings_wires_configuration():
-    captured = {}
-
-    def handler(request):
-        captured["url"] = str(request.url)
-        captured["auth"] = request.headers.get("Authorization")
-        return httpx.Response(200, json={"rates": {"USD": 1}})
-
+    # Wiring check: assert the factory copied config into the client. Behavioural
+    # coverage of the request itself lives in the __init__-based tests above.
     settings = Settings(
         app_id="key42", base_url="https://example.test/api/", timeout_seconds=3.0
     )
-    client = OpenExchangeRatesClient.from_settings(
-        settings, client=httpx.Client(transport=httpx.MockTransport(handler))
-    )
-    client.rates_for(ON)
-    assert captured["url"] == "https://example.test/api/historical/2026-06-01.json"
-    assert captured["auth"] == "Token key42"
+    client = OpenExchangeRatesClient.from_settings(settings)
+    assert client._app_id == "key42"
+    assert client._base_url == "https://example.test/api"
+    assert client._timeout == 3.0
 
 
 def test_context_manager_does_not_close_an_injected_client():
