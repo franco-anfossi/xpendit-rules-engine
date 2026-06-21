@@ -65,6 +65,14 @@ def test_response_without_rates_raises_rate_fetch_error():
         make_client(handler).rates_for(ON)
 
 
+def test_non_numeric_rate_value_raises_rate_fetch_error():
+    def handler(request):
+        return httpx.Response(200, json={"rates": {"USD": 1, "CLP": "oops"}})
+
+    with pytest.raises(RateFetchError):
+        make_client(handler).rates_for(ON)
+
+
 def test_fetched_rates_feed_convert():
     def handler(request):
         return httpx.Response(200, json={"rates": {"USD": 1, "CLP": 900}})
