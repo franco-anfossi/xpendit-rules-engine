@@ -16,14 +16,35 @@ The project is built in three parts:
 
 ## Requirements
 
-- Python >= 3.13
-- [uv](https://docs.astral.sh/uv/)
+- **[uv](https://docs.astral.sh/uv/)** — the only tool you need to install by hand. It
+  manages the virtual environment, the dependencies, and the Python toolchain.
+- **Python 3.13+** — you do **not** need to install this yourself: `uv` downloads the
+  required interpreter automatically. (3.13 is the declared minimum; earlier versions are
+  not supported.)
+
+### Installing uv
+
+```bash
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# macOS (Homebrew)
+brew install uv
+
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Other methods are in the [uv installation docs](https://docs.astral.sh/uv/getting-started/installation/).
 
 ## Setup
 
 ```bash
 uv sync
 ```
+
+This creates an isolated virtual environment, installs the locked dependencies, and
+downloads the required Python version if it is missing — no manual Python or `pip` steps.
 
 ## Running the tests
 
