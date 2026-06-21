@@ -1,0 +1,22 @@
+[project]
+name = "xpendit-rules-engine"
+version = "0.1.0"
+description = "Expense rules engine — Xpendit technical challenge"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+# Flat `src/` layout with top-level modules (no package to build/install);
+# uv only manages the environment and dependencies.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
