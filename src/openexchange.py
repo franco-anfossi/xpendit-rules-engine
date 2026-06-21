@@ -43,7 +43,7 @@ class OpenExchangeRatesClient:
     def __enter__(self) -> "OpenExchangeRatesClient":
         return self
 
-    def __exit__(self, *exc_info) -> None:
+    def __exit__(self, *exc_info: object) -> None:
         self.close()
 
     def rates_for(self, on: date) -> Mapping[str, Decimal]:
@@ -72,8 +72,6 @@ class OpenExchangeRatesClient:
             raise RateFetchError(f"unexpected OXR response for {on}")
 
         try:
-            return {
-                currency: Decimal(str(value)) for currency, value in rates.items()
-            }
+            return {currency: Decimal(str(value)) for currency, value in rates.items()}
         except InvalidOperation as exc:
             raise RateFetchError(f"non-numeric rate in OXR response for {on}") from exc

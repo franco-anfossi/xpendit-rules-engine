@@ -1,12 +1,13 @@
 from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel
 
 
-class Status(str, Enum):
+class Status(StrEnum):
     """Final state assigned to an expense by the rules engine."""
 
     APROBADO = "APROBADO"
@@ -22,7 +23,7 @@ def most_severe(statuses: Iterable[Status]) -> Status:
     return max(statuses, key=_SEVERITY.__getitem__)
 
 
-class AlertCode(str, Enum):
+class AlertCode(StrEnum):
     """Stable codes for the alerts a rule can raise."""
 
     LIMITE_ANTIGUEDAD = "LIMITE_ANTIGUEDAD"
@@ -96,7 +97,7 @@ class Result(BaseModel):
     status: Status
     alerts: list[Alert]
 
-    def to_output(self) -> dict:
+    def to_output(self) -> dict[str, Any]:
         """Render the result in the Spanish shape required by the challenge."""
         return {
             "gasto_id": self.expense_id,

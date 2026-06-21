@@ -73,7 +73,7 @@ class RulesEngine:
         final = most_severe(o.status for o in outcomes)
         # Aggregate alerts from every non-approved rule, not only the winning status:
         # a rejected expense that is also too old shows both problems, giving the human
-        # reviewer the full picture. Deliberate — the output contract allows many alerts.
+        # reviewer the full picture. Deliberate — the contract allows many alerts.
         alerts = [
             o.alert
             for o in outcomes

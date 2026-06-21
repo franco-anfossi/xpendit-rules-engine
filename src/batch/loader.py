@@ -1,5 +1,8 @@
 import csv
+from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -9,7 +12,7 @@ from models import Employee, Expense
 @dataclass(frozen=True)
 class InvalidRow:
     line: int
-    raw: dict
+    raw: Mapping[str, Any]
     reason: str
 
 
@@ -19,7 +22,7 @@ class LoadResult:
     invalid: list[InvalidRow]
 
 
-def load(path) -> LoadResult:
+def load(path: str | Path) -> LoadResult:
     valid: list[tuple[Expense, Employee]] = []
     invalid: list[InvalidRow] = []
     with open(path, newline="", encoding="utf-8") as handle:

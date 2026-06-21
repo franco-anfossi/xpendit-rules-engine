@@ -3,8 +3,8 @@ from decimal import Decimal
 
 from batch.anomalies import DuplicateGroup
 from batch.loader import InvalidRow
-from models import Status
 from batch.report import Report, to_markdown
+from models import Status
 
 
 def sample_report():
@@ -13,8 +13,12 @@ def sample_report():
         status_counts={Status.APROBADO: 10, Status.PENDIENTE: 5, Status.RECHAZADO: 2},
         anomaly_driven_pending=2,
         duplicate_groups=[
-            DuplicateGroup(Decimal("120"), "USD", date(2026, 5, 27), ["g_002", "g_012"], True),
-            DuplicateGroup(Decimal("50"), "USD", date(2026, 6, 1), ["g_001", "g_011"], False),
+            DuplicateGroup(
+                Decimal("120"), "USD", date(2026, 5, 27), ["g_002", "g_012"], True
+            ),
+            DuplicateGroup(
+                Decimal("50"), "USD", date(2026, 6, 1), ["g_001", "g_011"], False
+            ),
         ],
         negative_ids=[],
         invalid_rows=[InvalidRow(line=5, raw={}, reason="bad amount")],

@@ -7,7 +7,9 @@ from rates import MockRateProvider, UnknownCurrencyError, convert
 
 
 def test_convert_same_currency_is_identity():
-    assert convert(Decimal("100"), "USD", {"USD": Decimal("1")}, "USD") == Decimal("100")
+    assert convert(Decimal("100"), "USD", {"USD": Decimal("1")}, "USD") == Decimal(
+        "100"
+    )
 
 
 def test_convert_to_base_uses_usd_relative_rates():
