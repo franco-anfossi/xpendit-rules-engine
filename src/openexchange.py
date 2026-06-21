@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 import httpx
 
@@ -59,4 +59,9 @@ class OpenExchangeRatesClient:
         if not isinstance(rates, dict):
             raise RateFetchError(f"unexpected OXR response for {on}")
 
-        return {currency: Decimal(str(value)) for currency, value in rates.items()}
+        try:
+            return {
+                currency: Decimal(str(value)) for currency, value in rates.items()
+            }
+        except InvalidOperation as exc:
+            raise RateFetchError(f"non-numeric rate in OXR response for {on}") from exc
