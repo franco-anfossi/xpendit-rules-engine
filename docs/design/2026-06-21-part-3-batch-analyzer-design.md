@@ -9,8 +9,8 @@ Assemble Parts 1 and 2 to process the historical `gastos_historicos.csv` batch: 
 policy rules, detect anomalies, and produce `ANALISIS.md`. Evaluated on algorithms,
 robustness with dirty data, and the N+1 optimization (bonus).
 
-CSV reality (49 rows): all well-formed; 7 exact-duplicate groups (monto+moneda+fecha);
-0 negative amounts; 4 currencies; **25 unique dates** (so N+1: 49 calls → 25).
+CSV reality (50 rows): all well-formed; exact-duplicate groups (monto+moneda+fecha);
+0 negative amounts; 4 currencies; **25 unique dates** (so N+1: 50 calls → 25).
 
 ## 2. Key decisions
 
@@ -68,7 +68,7 @@ CachingRateProvider(inner)  implements RateProvider
 ```
 
 Iterating unique dates first makes the optimization explicit and measurable (count inner
-calls). 49 expenses / 25 dates → 25 calls instead of 49.
+calls). 50 expenses / 25 dates → 25 calls instead of 50.
 
 ### Anomaly merge
 
@@ -94,7 +94,7 @@ and is caught by the anomaly detector → `PENDIENTE`. It is an anomaly, not an 
 
 Records: the reference date; status breakdown (with how many `PENDIENTE` are policy- vs
 anomaly-driven); anomalies with examples and confidence ranking; invalid rows discarded;
-and the N+1 optimization with the real numbers (49 → 25).
+and the N+1 optimization with the real numbers (50 → 25).
 
 ## 7. CLI (`scripts/analizar.py`)
 
