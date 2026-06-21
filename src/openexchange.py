@@ -28,14 +28,11 @@ class OpenExchangeRatesClient:
         self._client = client or httpx.Client()
 
     @classmethod
-    def from_settings(
-        cls, settings: Settings, client: httpx.Client | None = None
-    ) -> "OpenExchangeRatesClient":
+    def from_settings(cls, settings: Settings) -> "OpenExchangeRatesClient":
         return cls(
             app_id=settings.app_id,
             base_url=settings.base_url,
             timeout=settings.timeout_seconds,
-            client=client,
         )
 
     def close(self) -> None:
