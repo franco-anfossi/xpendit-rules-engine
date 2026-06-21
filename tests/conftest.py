@@ -33,40 +33,6 @@ def policy() -> Policy:
 
 
 @pytest.fixture
-def make_context(policy):
-    def _make(
-        *,
-        amount_base="0",
-        category="food",
-        cost_center="sales_team",
-        currency="USD",
-        expense_date=date(2026, 6, 1),
-        reference_date=date(2026, 6, 1),
-    ) -> EvalContext:
-        # Expense.amount is irrelevant here: rules read the already-converted
-        # `amount_base`, which is set explicitly below.
-        expense = Expense(
-            id="g_1",
-            amount="0",
-            currency=currency,
-            date=expense_date,
-            category=category,
-        )
-        employee = Employee(
-            id="e_1", first_name="A", last_name="B", cost_center=cost_center
-        )
-        return EvalContext(
-            expense=expense,
-            employee=employee,
-            policy=policy,
-            reference_date=reference_date,
-            amount_base=Decimal(str(amount_base)),
-        )
-
-    return _make
-
-
-@pytest.fixture
 def rates() -> MockRateProvider:
     return MockRateProvider(
         {
@@ -103,5 +69,30 @@ def make_expense():
 def make_employee():
     def _make(*, id="e_1", cost_center="sales_team") -> Employee:
         return Employee(id=id, first_name="A", last_name="B", cost_center=cost_center)
+
+    return _make
+
+
+@pytest.fixture
+def make_context(policy, make_expense, make_employee):
+    def _make(
+        *,
+        amount_base="0",
+        category="food",
+        cost_center="sales_team",
+        currency="USD",
+        expense_date=date(2026, 6, 1),
+        reference_date=date(2026, 6, 1),
+    ) -> EvalContext:
+        # Expense.amount is irrelevant here; rules read amount_base, set explicitly below.
+        return EvalContext(
+            expense=make_expense(
+                currency=currency, expense_date=expense_date, category=category
+            ),
+            employee=make_employee(cost_center=cost_center),
+            policy=policy,
+            reference_date=reference_date,
+            amount_base=Decimal(str(amount_base)),
+        )
 
     return _make
