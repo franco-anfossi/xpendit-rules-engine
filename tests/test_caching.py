@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from caching import CachingRateProvider
+from batch.caching import CachingRateProvider
 
 
 class CountingProvider:

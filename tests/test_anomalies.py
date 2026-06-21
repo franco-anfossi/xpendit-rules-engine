@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from anomalies import detect
+from batch.anomalies import detect
 from models import AlertCode
 
 

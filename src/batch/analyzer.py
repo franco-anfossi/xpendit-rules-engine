@@ -1,10 +1,10 @@
 from datetime import date
 
-import anomalies
+from batch import anomalies
+from batch.loader import LoadResult
+from batch.report import Report
 from engine import RulesEngine
-from loader import LoadResult
 from models import Alert, Result, Status, most_severe
-from report import Report
 
 
 def _merge(result: Result, anomaly_alerts: list[Alert]) -> Result:
