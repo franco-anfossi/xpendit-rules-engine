@@ -44,6 +44,18 @@ def test_same_employee_is_high_confidence(make_expense, make_employee):
     assert detect(rows).duplicate_groups[0].same_employee is True
 
 
+def test_duplicate_message_excludes_the_expenses_own_id(make_expense, make_employee):
+    rows = [
+        (make_expense(id="g_001", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e1")),
+        (make_expense(id="g_011", amount="50", expense_date=date(2026, 6, 1)), make_employee(id="e2")),
+    ]
+
+    message = detect(rows).alerts_by_expense["g_001"][0].message
+
+    assert "g_011" in message
+    assert "g_001" not in message
+
+
 def test_duplicate_group_exposes_its_key(make_expense, make_employee):
     rows = [
         (make_expense(id="g_001", amount="120", currency="USD", expense_date=date(2026, 5, 27)), make_employee(id="e1")),
