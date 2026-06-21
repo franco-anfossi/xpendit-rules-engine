@@ -19,7 +19,9 @@ from openexchange import OpenExchangeRatesClient  # noqa: E402
 from report import to_markdown  # noqa: E402
 from settings import load_settings  # noqa: E402
 
-DEFAULT_CSV = Path(__file__).resolve().parents[1] / "docs" / "gastos_historicos.csv"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CSV = REPO_ROOT / "docs" / "gastos_historicos.csv"
+DEFAULT_OUTPUT = REPO_ROOT / "ANALISIS.md"
 
 
 def build_policy() -> Policy:
@@ -43,7 +45,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze a batch of expenses.")
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV)
     parser.add_argument("--as-of", default=None, help="Reference date YYYY-MM-DD")
-    parser.add_argument("--output", type=Path, default=Path("ANALISIS.md"))
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
     reference_date = (
