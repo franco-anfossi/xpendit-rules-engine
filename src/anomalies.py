@@ -45,12 +45,12 @@ def detect(rows: list[tuple[Expense, Employee]]) -> AnomalyReport:
                 same_employee=same_employee,
             )
         )
-        other = ", ".join(ids)
         for expense_id in ids:
+            others = ", ".join(other for other in ids if other != expense_id)
             report.alerts_by_expense.setdefault(expense_id, []).append(
                 Alert(
                     code=AlertCode.GASTO_DUPLICADO,
-                    message=f"Gasto duplicado: mismo monto, moneda y fecha que {other}.",
+                    message=f"Gasto duplicado: mismo monto, moneda y fecha que {others}.",
                 )
             )
 
