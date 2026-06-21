@@ -1,5 +1,7 @@
 # Xpendit Rules Engine
 
+[![CI](https://github.com/franco-anfossi/xpendit-rules-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/franco-anfossi/xpendit-rules-engine/actions/workflows/ci.yml)
+
 Expense rules engine built for the Xpendit technical challenge. It validates expenses
 against a company policy and returns one of three states: `APROBADO`, `PENDIENTE`, or
 `RECHAZADO`, together with any alerts.
