@@ -90,10 +90,37 @@ def test_invalid_json_body_raises_rate_fetch_error():
 
 
 def test_from_settings_wires_configuration():
+    captured = {}
+
+    def handler(request):
+        captured["url"] = str(request.url)
+        captured["auth"] = request.headers.get("Authorization")
+        return httpx.Response(200, json={"rates": {"USD": 1}})
+
     settings = Settings(
         app_id="key42", base_url="https://example.test/api/", timeout_seconds=3.0
     )
-    client = OpenExchangeRatesClient.from_settings(settings)
-    assert client._app_id == "key42"
-    assert client._base_url == "https://example.test/api"
-    assert client._timeout == 3.0
+    client = OpenExchangeRatesClient.from_settings(
+        settings, client=httpx.Client(transport=httpx.MockTransport(handler))
+    )
+    client.rates_for(ON)
+    assert captured["url"] == "https://example.test/api/historical/2026-06-01.json"
+    assert captured["auth"] == "Token key42"
+
+
+def test_context_manager_does_not_close_an_injected_client():
+    injected = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, json={"rates": {"USD": 1}})
+        )
+    )
+    with OpenExchangeRatesClient("key", client=injected) as client:
+        client.rates_for(ON)
+    assert injected.is_closed is False  # the caller owns the injected client
+    injected.close()
+
+
+def test_close_closes_an_owned_client():
+    client = OpenExchangeRatesClient("key")
+    client.close()
+    assert client._client.is_closed is True

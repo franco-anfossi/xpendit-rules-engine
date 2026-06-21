@@ -24,15 +24,30 @@ class OpenExchangeRatesClient:
         self._app_id = app_id
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
+        self._owns_client = client is None
         self._client = client or httpx.Client()
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> "OpenExchangeRatesClient":
+    def from_settings(
+        cls, settings: Settings, client: httpx.Client | None = None
+    ) -> "OpenExchangeRatesClient":
         return cls(
             app_id=settings.app_id,
             base_url=settings.base_url,
             timeout=settings.timeout_seconds,
+            client=client,
         )
+
+    def close(self) -> None:
+        """Close the HTTP client, but only if this instance created it."""
+        if self._owns_client:
+            self._client.close()
+
+    def __enter__(self) -> "OpenExchangeRatesClient":
+        return self
+
+    def __exit__(self, *exc_info) -> None:
+        self.close()
 
     def rates_for(self, on: date) -> Mapping[str, Decimal]:
         url = f"{self._base_url}/historical/{on.isoformat()}.json"
