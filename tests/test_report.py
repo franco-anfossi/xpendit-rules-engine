@@ -4,7 +4,7 @@ from decimal import Decimal
 from batch.anomalies import DuplicateGroup
 from batch.loader import InvalidRow
 from batch.report import Report, to_markdown
-from models import Status
+from models import AlertCode, Status
 
 
 def sample_report():
@@ -12,6 +12,10 @@ def sample_report():
         reference_date=date(2026, 6, 6),
         status_counts={Status.APROBADO: 10, Status.PENDIENTE: 5, Status.RECHAZADO: 2},
         anomaly_driven_pending=2,
+        reason_counts={
+            AlertCode.LIMITE_ANTIGUEDAD: 4,
+            AlertCode.POLITICA_CENTRO_COSTO: 1,
+        },
         duplicate_groups=[
             DuplicateGroup(
                 Decimal("120"), "USD", date(2026, 5, 27), ["g_002", "g_012"], True
@@ -35,6 +39,12 @@ def test_markdown_includes_reference_date_and_status_breakdown():
     assert "RECHAZADO" in md and "2" in md
 
 
+def test_markdown_lists_rejection_reasons_with_labels():
+    md = to_markdown(sample_report())
+    assert "Antigüedad" in md
+    assert "Centro de costo" in md
+
+
 def test_markdown_lists_duplicates_with_confidence():
     md = to_markdown(sample_report())
     assert "g_002" in md and "g_012" in md
@@ -42,7 +52,9 @@ def test_markdown_lists_duplicates_with_confidence():
     assert "baja" in md  # different-employee group
 
 
-def test_markdown_includes_invalid_rows_and_n_plus_one_numbers():
+def test_n_plus_one_is_a_technical_note():
     md = to_markdown(sample_report())
-    assert "5" in md  # invalid row line / pending count
+    assert "Nota técnica" in md
     assert "50" in md and "25" in md  # naive vs optimized calls
+    # the technical note sits after a horizontal rule, separated from the analysis
+    assert "\n---\n" in md

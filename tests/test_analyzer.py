@@ -3,7 +3,7 @@ from datetime import date
 from batch.analyzer import analyze
 from batch.loader import InvalidRow, LoadResult
 from engine import RulesEngine
-from models import Status
+from models import AlertCode, Status
 
 REF = date(2026, 6, 6)
 
@@ -56,6 +56,7 @@ def test_counts_statuses_and_merges_anomalies(
     assert report.naive_calls == 5
     assert report.optimized_calls == 4  # unique dates: 06-01, 06-05, 06-02, 06-03
     assert report.reference_date == REF
+    assert report.reason_counts[AlertCode.GASTO_DUPLICADO] == 2  # the duplicate pair
 
 
 def test_negative_amount_becomes_pending(policy, rates, make_expense, make_employee):
