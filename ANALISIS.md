@@ -5,6 +5,13 @@
 - PENDIENTE: 20 (6 por anomalía)
 - RECHAZADO: 25
 
+## Motivos de rechazo / pendiente
+_Gastos que gatillaron cada regla (un gasto puede gatillar varias)._
+- Antigüedad: 34
+- Duplicado: 16
+- Límite de categoría: 13
+- Centro de costo: 4
+
 ## Anomalías detectadas
 ### Duplicados exactos: 7 grupos
 - 50 USD 2026-06-01 → g_001, g_011 (baja confianza)
@@ -18,8 +25,9 @@
 
 ## Filas inválidas descartadas: 0
 
-## Optimización N+1
-Las tasas solo dependen de la fecha, así que el cliente real se envuelve en un `CachingRateProvider` (decorador sobre `RateProvider`) que cachea por fecha: una sola llamada real por fecha única, en lugar de una por gasto.
+---
+## Nota técnica: optimización N+1
+Las tasas solo dependen de la fecha, así que el cliente real se envuelve en un `CachingRateProvider` (decorador sobre `RateProvider`) que cachea por fecha: una sola llamada real por fecha única, en lugar de una por gasto. Cada llamada ya trae todas las monedas del día.
 
 - Naive: 50 llamadas (una por gasto).
 - Optimizado: 25 llamadas (una por fecha única).
