@@ -12,6 +12,7 @@ _REASON_LABELS = {
     AlertCode.TASA_NO_DISPONIBLE: "Tasa no disponible",
     AlertCode.GASTO_DUPLICADO: "Duplicado",
     AlertCode.MONTO_NEGATIVO: "Monto negativo",
+    AlertCode.LIMITE_MENSUAL_EXCEDIDO: "Límite mensual",
 }
 
 

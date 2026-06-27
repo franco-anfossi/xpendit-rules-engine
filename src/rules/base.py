@@ -1,9 +1,18 @@
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from typing import Protocol
 
 from models import Alert, AlertCode, Employee, Expense, Policy, Status
+
+
+@dataclass(frozen=True)
+class PriorExpense:
+    """A same-employee expense already converted to the policy base currency."""
+
+    date: date
+    amount_base: Decimal
 
 
 @dataclass(frozen=True)
@@ -15,6 +24,8 @@ class EvalContext:
     policy: Policy
     reference_date: date
     amount_base: Decimal
+    # Same-employee expenses (excluding this one), pre-converted to base currency.
+    history: Sequence[PriorExpense] = field(default_factory=tuple)
 
 
 @dataclass(frozen=True)

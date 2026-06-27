@@ -120,6 +120,68 @@ def test_output_contract_from_a_real_evaluation(
     }
 
 
+def test_monthly_limit_rejects_when_history_pushes_over_cap(
+    policy, rates, make_expense, make_employee
+):
+    # Current 1500 USD + a prior 600 USD within 30 days = 2100 > 2000 cap.
+    prior = make_expense(
+        id="h1", amount="600", expense_date=REFERENCE - timedelta(days=10)
+    )
+    result = RulesEngine(policy, rates).evaluate(
+        make_expense(
+            id="g1", amount="1500", category="software", expense_date=REFERENCE
+        ),
+        make_employee(),
+        reference_date=REFERENCE,
+        history=[prior],
+    )
+    assert result.status is Status.RECHAZADO
+    assert AlertCode.LIMITE_MENSUAL_EXCEDIDO in codes(result)
+
+
+def test_monthly_limit_converts_history_to_base_currency(
+    policy, rates, make_expense, make_employee
+):
+    # 900000 CLP / 900 = 1000 USD; + current 1500 USD = 2500 > 2000 cap.
+    prior = make_expense(
+        id="h1",
+        amount="900000",
+        currency="CLP",
+        expense_date=REFERENCE - timedelta(days=5),
+    )
+    result = RulesEngine(policy, rates).evaluate(
+        make_expense(
+            id="g1", amount="1500", category="software", expense_date=REFERENCE
+        ),
+        make_employee(),
+        reference_date=REFERENCE,
+        history=[prior],
+    )
+    assert result.status is Status.RECHAZADO
+    assert AlertCode.LIMITE_MENSUAL_EXCEDIDO in codes(result)
+
+
+def test_unconvertible_history_is_skipped_without_crashing(
+    policy, rates, make_expense, make_employee
+):
+    # A prior in an unknown currency can't be valued -> skipped, so 1500 is under cap.
+    prior = make_expense(
+        id="h1",
+        amount="999999",
+        currency="JPY",
+        expense_date=REFERENCE - timedelta(days=5),
+    )
+    result = RulesEngine(policy, rates).evaluate(
+        make_expense(
+            id="g1", amount="1500", category="software", expense_date=REFERENCE
+        ),
+        make_employee(),
+        reference_date=REFERENCE,
+        history=[prior],
+    )
+    assert result.status is Status.APROBADO
+
+
 def test_default_to_pending_when_no_rule_applies(
     policy, rates, make_expense, make_employee
 ):

@@ -5,7 +5,7 @@ from batch import anomalies
 from batch.loader import LoadResult
 from batch.report import Report
 from engine import RulesEngine
-from models import Alert, AlertCode, Result, Status, most_severe
+from models import Alert, AlertCode, Expense, Result, Status, most_severe
 
 
 def _merge(result: Result, anomaly_alerts: list[Alert]) -> Result:
@@ -28,8 +28,15 @@ def analyze(
     anomaly_driven_pending = 0
     reason_counts: dict[AlertCode, int] = defaultdict(int)
 
+    expenses_by_employee: dict[str, list[Expense]] = defaultdict(list)
     for expense, employee in load_result.valid:
-        result = engine.evaluate(expense, employee, reference_date)
+        expenses_by_employee[employee.id].append(expense)
+
+    for expense, employee in load_result.valid:
+        history = [
+            other for other in expenses_by_employee[employee.id] if other is not expense
+        ]
+        result = engine.evaluate(expense, employee, reference_date, history)
         anomaly_alerts = anomaly.alerts_by_expense.get(expense.id, [])
         merged = _merge(result, anomaly_alerts)
         counts[merged.status] += 1

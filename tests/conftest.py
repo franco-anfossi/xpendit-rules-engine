@@ -9,6 +9,7 @@ from models import (
     CostCenterRestriction,
     Employee,
     Expense,
+    MonthlyLimit,
     Policy,
 )
 from rates import MockRateProvider
@@ -29,6 +30,7 @@ def policy() -> Policy:
                 cost_center="core_engineering", forbidden_category="food"
             ),
         ],
+        monthly_limit=MonthlyLimit(amount="2000", days=30),
     )
 
 
@@ -83,6 +85,7 @@ def make_context(policy, make_expense, make_employee):
         currency="USD",
         expense_date=date(2026, 6, 1),
         reference_date=date(2026, 6, 1),
+        history=(),
     ) -> EvalContext:
         # Expense.amount is irrelevant here; rules read amount_base, set below.
         return EvalContext(
@@ -93,6 +96,7 @@ def make_context(policy, make_expense, make_employee):
             policy=policy,
             reference_date=reference_date,
             amount_base=Decimal(str(amount_base)),
+            history=history,
         )
 
     return _make

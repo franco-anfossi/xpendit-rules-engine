@@ -1,11 +1,18 @@
 from collections.abc import Mapping
 from typing import Any
 
-from models import AgingLimits, CategoryLimit, CostCenterRestriction, Policy
+from models import (
+    AgingLimits,
+    CategoryLimit,
+    CostCenterRestriction,
+    MonthlyLimit,
+    Policy,
+)
 
 
 def load_policy(raw: Mapping[str, Any]) -> Policy:
     """Map the challenge's Spanish policy JSON onto the English Policy model."""
+    monthly = raw.get("limite_mensual_empleado")
     return Policy(
         base_currency=raw["moneda_base"],
         aging=AgingLimits(
@@ -26,4 +33,9 @@ def load_policy(raw: Mapping[str, Any]) -> Policy:
             )
             for restriction in raw["reglas_centro_costo"]
         ],
+        monthly_limit=(
+            MonthlyLimit(amount=monthly["monto"], days=monthly["dias"])
+            if monthly is not None
+            else None
+        ),
     )

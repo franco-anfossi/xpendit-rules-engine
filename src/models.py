@@ -32,6 +32,7 @@ class AlertCode(StrEnum):
     TASA_NO_DISPONIBLE = "TASA_NO_DISPONIBLE"
     GASTO_DUPLICADO = "GASTO_DUPLICADO"
     MONTO_NEGATIVO = "MONTO_NEGATIVO"
+    LIMITE_MENSUAL_EXCEDIDO = "LIMITE_MENSUAL_EXCEDIDO"
 
 
 class Expense(BaseModel):
@@ -74,6 +75,13 @@ class CostCenterRestriction(BaseModel):
     forbidden_category: str
 
 
+class MonthlyLimit(BaseModel):
+    """Rolling per-employee spending cap (in the policy base currency)."""
+
+    amount: Decimal
+    days: int
+
+
 class Policy(BaseModel):
     """The set of rules a company defines to control spending."""
 
@@ -81,6 +89,7 @@ class Policy(BaseModel):
     aging: AgingLimits
     category_limits: dict[str, CategoryLimit]
     cost_center_restrictions: list[CostCenterRestriction]
+    monthly_limit: MonthlyLimit | None = None
 
 
 class Alert(BaseModel):

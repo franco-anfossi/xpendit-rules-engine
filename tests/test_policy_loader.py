@@ -32,8 +32,24 @@ def test_maps_spanish_json_to_the_english_policy_model():
     assert restriction.forbidden_category == "food"
 
 
+def test_maps_the_monthly_limit_when_present():
+    raw = {**RAW, "limite_mensual_empleado": {"monto": 2000, "dias": 30}}
+
+    policy = load_policy(raw)
+
+    assert policy.monthly_limit is not None
+    assert policy.monthly_limit.amount == Decimal("2000")
+    assert policy.monthly_limit.days == 30
+
+
+def test_monthly_limit_is_none_when_absent():
+    assert load_policy(RAW).monthly_limit is None
+
+
 def test_bundled_policy_json_loads():
     policy = load_policy(json.loads(BUNDLED_POLICY.read_text(encoding="utf-8")))
 
     assert "food" in policy.category_limits
     assert policy.base_currency == "USD"
+    assert policy.monthly_limit is not None
+    assert policy.monthly_limit.amount == Decimal("2000")

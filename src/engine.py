@@ -13,7 +13,7 @@ from models import (
 )
 from rates import RateProvider, UnknownCurrencyError, convert
 from rules import default_rules
-from rules.base import EvalContext, Outcome, Rule
+from rules.base import EvalContext, Outcome, PriorExpense, Rule
 
 
 class RulesEngine:
@@ -30,7 +30,11 @@ class RulesEngine:
         self.rules = list(rules) if rules is not None else default_rules()
 
     def evaluate(
-        self, expense: Expense, employee: Employee, reference_date: date
+        self,
+        expense: Expense,
+        employee: Employee,
+        reference_date: date,
+        history: Sequence[Expense] = (),
     ) -> Result:
         try:
             table = self.rates.rates_for(expense.date)
@@ -58,6 +62,7 @@ class RulesEngine:
             policy=self.policy,
             reference_date=reference_date,
             amount_base=amount_base,
+            history=self._convert_history(history),
         )
         outcomes = [
             outcome
@@ -65,6 +70,22 @@ class RulesEngine:
             if (outcome := rule.evaluate(ctx)) is not None
         ]
         return self._resolve(expense.id, outcomes)
+
+    def _convert_history(self, history: Sequence[Expense]) -> list[PriorExpense]:
+        # Value each prior expense in the base currency using the rate for its own
+        # date. One that can't be converted is dropped: it can't be summed, so it
+        # simply doesn't count toward the cap.
+        prior: list[PriorExpense] = []
+        for past in history:
+            try:
+                table = self.rates.rates_for(past.date)
+                amount_base = convert(
+                    past.amount, past.currency, table, self.policy.base_currency
+                )
+            except UnknownCurrencyError:
+                continue
+            prior.append(PriorExpense(date=past.date, amount_base=amount_base))
+        return prior
 
     def _resolve(self, expense_id: str, outcomes: list[Outcome]) -> Result:
         if not outcomes:

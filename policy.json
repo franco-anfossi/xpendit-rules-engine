@@ -19,5 +19,9 @@
       "cost_center": "core_engineering",
       "categoria_prohibida": "food"
     }
-  ]
+  ],
+  "limite_mensual_empleado": {
+    "monto": 2000,
+    "dias": 30
+  }
 }
